@@ -1152,3 +1152,62 @@ test("agents over MCP: a checkout in a served folder is reported when the same f
 
 	await call("DELETE", `/slots/${slot.id}`);
 });
+
+test("Rojo 7.8.1: switches, edits and project file changes reach Studio on one session, and a deleted folder does not end it", async () => {
+	// Rojo changed the form of the paths it watches in 7.7.1 (spec 018); the tests above pin 7.7.0.
+	const dir = join(root, "Newer");
+	const tree = join(root, "wt-newer");
+	const name = `${projectName}-newer`;
+	const file = join(dir, "default.project.json");
+	const project = { name, tree: { $className: "DataModel", ServerScriptService: { $className: "ServerScriptService", Game: { $path: "src" } }, ReplicatedStorage: { $className: "ReplicatedStorage", Packages: { $path: "Packages" } } } as Record<string, unknown> };
+	mkdirSync(dir, { recursive: true });
+	gitIn(dir, "init", "-q", "-b", "main");
+	write(join(dir, ".gitignore"), "Packages/\n");
+	write(join(dir, "rokit.toml"), '[tools]\nrojo = "rojo-rbx/rojo@7.8.1"\n');
+	write(file, JSON.stringify(project));
+	write(join(dir, "src", "Foo.luau"), 'return "newer main"\n');
+	gitIn(dir, "add", "-A");
+	gitIn(dir, "commit", "-q", "-m", "newer main");
+	write(join(dir, "Packages", "Dep.luau"), "return 1\n");
+	for (const branch of ["one", "two"]) {
+		gitIn(dir, "checkout", "-q", "-b", branch, "main");
+		write(join(dir, "src", "Foo.luau"), `return "branch ${branch}"\n`);
+		gitIn(dir, "commit", "-q", "-am", branch);
+	}
+	gitIn(dir, "checkout", "-q", "main");
+	gitIn(dir, "worktree", "add", "-q", tree, "one");
+
+	const slot = await call<SlotView>("POST", "/slots", { path: dir });
+	try {
+		const started = await call<SlotView>("POST", `/slots/${slot.id}/start`);
+		assert.equal(started.rojoVersion, "7.8.1");
+		const get = async (path: string) => decode(new Uint8Array(await (await fetch(`http://localhost:${slot.port}/api/${path}`)).arrayBuffer()));
+		const info = (await get("rojo")) as { sessionId: string; rootInstanceId: string };
+		const served = async (text: string) => JSON.stringify(((await get(`read/${info.rootInstanceId}`)) as { instances: unknown }).instances).includes(text);
+		const switchTo = (target: unknown) => call<SlotView>("POST", `/slots/${slot.id}/switch`, { target });
+
+		// both without Packages, so the second switch rewrites only the borrowed copy
+		assert.equal((await switchTo({ kind: "worktree", path: tree })).mode, "borrowed");
+		await until("branch one", () => served("branch one"));
+		write(join(tree, "src", "Foo.luau"), 'return "one edited"\n');
+		await until("an edit in the worktree", () => served("one edited"));
+		assert.equal((await switchTo({ kind: "branch", ref: "refs/heads/two" })).mode, "borrowed");
+		await until("branch two", () => served("branch two"));
+
+		assert.equal((await switchTo({ kind: "worktree", path: dir })).mode, "native");
+		await until("main again", () => served("newer main"));
+		write(join(dir, "src", "Foo.luau"), 'return "main edited"\n');
+		await until("an edit in the primary", () => served("main edited"));
+		project.tree.ServerStorage = { $className: "ServerStorage", ExtraNode: { $path: "src" } };
+		write(file, JSON.stringify(project));
+		await until("a project file change", () => served("ExtraNode"));
+
+		write(join(dir, "src", "Doomed", "Deeper", "X.luau"), "return 1\n");
+		await until("the new folder", () => served("Deeper"));
+		rmSync(join(dir, "src", "Doomed"), { recursive: true, force: true });
+		await until("the folder gone", async () => !(await served("Deeper")));
+		assert.equal(((await get("rojo")) as { sessionId: string }).sessionId, info.sessionId, "one session throughout (rojo-rbx/rojo#1305 is fixed)");
+	} finally {
+		await call("POST", `/slots/${slot.id}/stop`).catch(() => undefined);
+	}
+});

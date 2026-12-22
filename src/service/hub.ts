@@ -1434,6 +1434,7 @@ export class Hub {
 			// Checked first: a missing Rojo is the commonest reason a start fails, and says so without waiting on anything.
 			const rojo = resolveRojo(slot.repoPath);
 			if (!rojo.ok) throw new Conflict(rojo.error);
+			runtime.rojoVersion = rojo.version; // before writeFiles, which writes paths for this version
 			const tree = await this.prepareTree(slot, slot.target);
 			const plan = this.writeFiles(slot, tree);
 			runtime.mode = plan.mode;
@@ -1451,10 +1452,9 @@ export class Hub {
 			runtime.toolWarnings = [];
 			if (olderThan77(rojo.version)) {
 				runtime.toolWarnings = [
-					`Serving with Rojo ${rojo.version} (pinned in ${rojo.manifest}), which speaks Rojo protocol 4. The Rojo 7.7 Studio plugin only connects to Rojo 7.7 (protocol 5) and will refuse this server; pin rojo-rbx/rojo@7.7.0 to use it. The Studio-connected light also needs Rojo 7.7.`,
+					`Serving with Rojo ${rojo.version} (pinned in ${rojo.manifest}), which speaks Rojo protocol 4. Rojo-Hub's Studio plugin only connects to Rojo 7.7 or newer (protocol 5) and will refuse this server; pin rojo-rbx/rojo@7.8.1 to use it. The Studio-connected light also needs Rojo 7.7.`,
 				];
 			}
-			runtime.rojoVersion = rojo.version;
 			runtime.rojo = await startRojo(rojo.binary, this.slotFile(slot.id), slot.port, slot.repoPath, this.logFile(slot.id));
 			runtime.sessionId = await this.waitForRojo(slot);
 			runtime.misses = 0;
@@ -1587,7 +1587,7 @@ export class Hub {
 			writeFileSync(this.borrowedFile(slot.id), JSON.stringify(plan.borrowedProject, null, "\t") + "\n");
 		}
 		const primaryProject = readProject(join(slot.repoPath, slot.projectFile));
-		const contents = JSON.stringify(slotProject(slot.projectName, primaryProject, plan.nestedFile), null, "\t") + "\n";
+		const contents = JSON.stringify(slotProject(slot.projectName, primaryProject, plan.nestedFile, this.runtime(slot.id).rojoVersion), null, "\t") + "\n";
 		const file = this.slotFile(slot.id);
 		if (!existsSync(file) || readFileSync(file, "utf8") !== contents) writeFileSync(file, contents);
 		return plan;

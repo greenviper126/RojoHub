@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
 import { longPath } from "../common/paths";
+import { compareVersions } from "../common/version";
 
 /*
 	How a slot's project file is generated. See spec 001, "Live-switch
@@ -9,7 +10,7 @@ import { longPath } from "../common/paths";
 
 	The slot file is what `rojo serve` is started with, once, by its verbatim
 	path. Its root node is a single `$path` to the served tree's own project
-	file (also verbatim), so Rojo reads that tree's project natively: its
+	file (verbatim too, for Rojo 7.7.0 and older), so Rojo reads that tree's project natively: its
 	globIgnorePaths, syncRules and relative $paths all resolve against the tree,
 	and edits to the tree's project file sync live. Switching rewrites only that
 	one `$path`.
@@ -112,13 +113,18 @@ export function redirectPaths(node: unknown, treeDir: string, primaryDir: string
 	The slot file: the fixed name and session fields, and one root `$path`.
 	Everything except `nestedFile` must stay identical across switches, because
 	Rojo reads the name and place IDs only when the session starts.
+
+	`$path` must have the form Rojo gives its change events, or it ignores every
+	change to the nested file: verbatim up to 7.7.0 (and when the version is not
+	known), plain from 7.7.1 on (spec 018, M3).
 */
-export function slotProject(projectName: string, primaryProject: ProjectJson, nestedFile: string): ProjectJson {
+export function slotProject(projectName: string, primaryProject: ProjectJson, nestedFile: string, rojoVersion: string | null): ProjectJson {
 	const slot: ProjectJson = { name: projectName };
 	for (const field of SESSION_FIELDS) {
 		if (primaryProject[field] !== undefined) slot[field] = primaryProject[field];
 	}
-	slot.tree = { $path: verbatim(nestedFile) };
+	const plain = rojoVersion !== null && compareVersions(rojoVersion, "7.7.1") >= 0;
+	slot.tree = { $path: plain ? longPath(nestedFile) : verbatim(nestedFile) };
 	return slot;
 }
 
