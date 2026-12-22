@@ -7,8 +7,8 @@ release is one command.
 
 ## Layout
 
-- `upstream/` is Rojo's `plugin/` folder at the tag in `upstream.json` (now `v7.7.1`, commit
-  `26b6cc6`), exactly as released: `src`, `fmt`, `http`, `log`, `rbx_dom_lua`, `Version.txt`, and
+- `upstream/` is Rojo's `plugin/` folder at the tag in `upstream.json` (now `v7.8.1`, commit
+  `f486090`), exactly as released: `src`, `fmt`, `http`, `log`, `rbx_dom_lua`, `Version.txt`, and
   each package in `Packages/` at the submodule commit upstream pins (only its licence,
   `default.project.json` and the folder that builds; TestEZ is left out, upstream uses it only in
   dev builds). `LICENSE.txt` is Rojo's licence from the repository root. `upstream.json` records the
@@ -24,7 +24,7 @@ release is one command.
 - `selene.toml` and `testez.yml` (Rojo's, for selene's `roblox+testez` std) lint the staged folder.
 
 `node tools/plugin.mjs stage` (run by `npm run build`) copies `upstream/`, applies `patches/`, and
-adds `RojoHub/` and the files above into `dist/plugin-src/`, which Rojo 7.7.1 builds into
+adds `RojoHub/` and the files above into `dist/plugin-src/`, which Rojo 7.8.1 builds into
 `dist/RojoHub.rbxm`.
 
 ## Licences
@@ -76,6 +76,10 @@ keeps its own licence in its folder. Everything is credited in the repository's
   check points at Rojo's own plugin and this one updates with Rojo-Hub.
 - `src/Version.lua`: `isApiBlocked` (new in 7.7.1, called when the settings page draws) asks
   api.github.com only while update checks are on, so Studio does not prompt for that domain.
+
+`RojoHub/init.lua` also depends on Rojo's wording: `Hub:holdLoss` knows a session ended because the
+place's ID changed (new in 7.8.1) by `ServeSession.lua`'s "The game's PlaceId/GameId changed". A unit
+test checks it.
 
 ## Changing a patch
 

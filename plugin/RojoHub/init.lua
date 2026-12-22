@@ -520,6 +520,12 @@ end
 	one any moment. Errors while connecting to that new one are held too.
 ]]
 function Hub:holdLoss(details)
+	if type(details) == "string" and string.find(details, "^The game's %a+Id changed") then
+		-- Rojo (7.8.1) ended it because the place became one the project does not allow. Resuming
+		-- would set the old PlaceId back, so Rojo's message is shown and the user decides.
+		self:decline(self.reportedSession)
+		return false
+	end
 	if self.resuming then
 		self.resuming.details = details
 		return true
