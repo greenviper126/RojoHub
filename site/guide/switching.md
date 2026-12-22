@@ -38,5 +38,5 @@ or already exists; elsewhere use *Update sourcemap.json* in the ⋯ menu. Turn o
 ## Checking out inside a served folder
 
 Prefer the picker. A `git checkout` inside a served worktree changes what Studio gets, and if it
-deletes a folder, Rojo 7.7 crashes ([rojo#1305](https://github.com/rojo-rbx/rojo/issues/1305)).
+deletes a folder, Rojo 7.7 crashes ([rojo#1305](https://github.com/rojo-rbx/rojo/issues/1305), fixed in Rojo 7.8.0).
 Rojo-Hub restarts it on the same port, and the plugin carries on without showing a disconnect.

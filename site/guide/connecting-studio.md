@@ -1,6 +1,6 @@
 # Connecting Studio
 
-Rojo-Hub installs its own Studio plugin (Rojo 7.7's, changed to connect by itself). Open a place and
+Rojo-Hub installs its own Studio plugin (Rojo 7.8's, changed to connect by itself). Open a place and
 it syncs with its project. No port to type, and it reconnects after any Rojo restart.
 
 After installing or updating Rojo-Hub, **reopen open places**: Studio loads a plugin only when a
@@ -43,7 +43,7 @@ not connect by itself also shows the serving projects' ports, to connect by hand
 | *Connecting* | Wait. |
 | *Waiting* | Start its project. |
 | *Assign a project* | Pick one in the list. |
-| *Rojo too old* | Pin `rojo-rbx/rojo@7.7.0`. |
+| *Rojo too old* | Pin `rojo-rbx/rojo@7.8.1`. |
 | *Reopen the place* | Reopen it to load the new plugin. |
 
 Pressing **Disconnect** (or **Abort**) leaves that session alone. Use the green **Connect to
@@ -64,6 +64,8 @@ Two settings, both off by default:
 - Branch switches never disconnect. When Rojo restarts (a crash, a port move, a stop and start),
   the plugin picks up the new session quietly: Studio stays on Connected and gets only what changed.
   It shows a disconnect only if the project does not come back.
+- If the place's `PlaceId` or `GameId` changes to one the project file does not allow (publishing to
+  another place, for example), the session ends with Rojo's message and is not reconnected by itself.
 - Rojo's own plugin can stay, but Studio then shows two Rojo windows; the panel suggests removing it.
 - Without Rojo-Hub running, the plugin behaves like Rojo's.
 - `rojoHub.studioAutoConnect: "listed"` connects only places a project file lists or you assign.

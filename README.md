@@ -42,7 +42,7 @@ The VS Code Marketplace listing is in review; until then, install from Releases.
 ## Develop
 
 ```sh
-npm install          # building also needs Rojo 7.7.1 from Rokit, for the Studio plugin
+npm install          # building also needs Rojo 7.8.1 from Rokit, for the Studio plugin
 npm test             # unit, bundle smoke and end-to-end tests against a real Rojo 7.7
 npm run package      # rojo-hub-<version>.vsix
 npm run docs:dev     # the documentation site (site/)

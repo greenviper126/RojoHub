@@ -1,8 +1,8 @@
 # How Rojo-Hub works
 
 The complete description of Rojo-Hub as built: every feature, command, setting and file, what happens
-underneath, and the known limits. It is the source for user documentation. Version 0.22.13,
-2026-10-27. Why each design choice was made, with measurements:
+underneath, and the known limits. It is the source for user documentation. Version 0.23.0,
+2026-12-22. Why each design choice was made, with measurements:
 [`specs/001-rojo-hub-foundation.md`](../specs/001-rojo-hub-foundation.md).
 
 ## Contents
@@ -94,7 +94,7 @@ version is not nagged.
   installed by Aftman or Foreman themselves is not found. `rokit install` in the project installs
   what those files pin.
 - Rojo 7.7+ for everything to work as described. Rojo-Hub installs its own Studio plugin (Rojo
-  7.7's); Rojo's own is not needed.
+  7.8's); Rojo's own is not needed.
 - Orca is optional.
 
 **One Windows user at a time.** Port 34870 is shared by everyone signed in to the PC. If another
@@ -350,9 +350,9 @@ a folder. That version runs straight from Rokit's tool storage
   "rokit install" in …\MyLibrary, or pin a Rojo version you have.*
 - Nothing pins Rojo: starting says so and suggests `rokit add rojo-rbx/rojo`.
 - Rojo older than 7.7 starts with a warning. **Rojo 7.7 is the first with protocol 5, and the plugin
-  connects only to the same protocol**, so the 7.7 plugin refuses Rojo 7.0–7.6 (protocol 4: *"it's
+  connects only to the same protocol**, so the plugin refuses Rojo 7.0–7.6 (protocol 4: *"it's
   using a different protocol version, and is incompatible"*). Rojo-Hub's plugin does not connect such
-  a project by itself; its Studio places row says *Rojo too old*. Keep every project on 7.7. Live
+  a project by itself; its Studio places row says *Rojo too old*. Keep every project on 7.7 or newer. Live
   switching itself was measured working on 7.3.0; the Studio-connected light needs 7.7. Older Rojo
   answers the status check in JSON rather than MessagePack; both are read.
 
@@ -433,7 +433,7 @@ project moves.
 
 ## 7. Connecting Studio
 
-Rojo-Hub installs its own Studio plugin (spec 007): Rojo 7.7.1's, changed to connect by itself, with
+Rojo-Hub installs its own Studio plugin (spec 007): Rojo 7.8.1's, changed to connect by itself, with
 no port typed and no click.
 
 **Which project a place syncs with** is decided in VS Code. When a place opens, the plugin sends its
@@ -486,6 +486,11 @@ reads the service's answer (`target.branch`, `target.targetLabel`), which is sen
 either changes, so a live switch changes the line within a tick. It shows only while the answer is
 about the project the place is synced with. A read-only branch copy shows its branch. The *Not
 Connected* page keeps its status line.
+
+**The place's ID changes.** When `PlaceId` or `GameId` becomes one the project file does not allow
+(publishing to another place, for example), the plugin ends the session and shows Rojo's message
+(new in Rojo 7.8.1). That session is not resumed or reconnected by itself, since connecting sets the
+project's `placeId` and `gameId` back; *Connect to ‹project›* does it by hand.
 
 **Changes Studio could not apply.** When a switch adds a node Studio cannot create but already has
 (`StarterCharacterScripts`, `StarterPlayerScripts`, a service), the plugin uses the existing one, as
@@ -568,7 +573,7 @@ boxes; they keep what you last typed.
 - two serving projects claim it: assign one (a place keeps to the project it last synced with, so
   this only asks for a place that synced with neither);
 - its project runs Rojo older than 7.7 (the plugin speaks only protocol 5): pin
-  `rojo-rbx/rojo@7.7.0`;
+  `rojo-rbx/rojo@7.8.1`;
 - you pressed **Disconnect**, or **Abort** on the first sync: that session is not reconnected by
   itself. *Connect to `<project>`*, connecting by hand, assigning in VS Code, or a new session lifts
   it;
@@ -1277,10 +1282,10 @@ window's project.
 
 ## 15. Known limits and troubleshooting
 
-**Deleting a folder under a served project crashes Rojo 7.7** (Rojo's bug, rojo-rbx/rojo#1305, fix
-pending in PR #1319; plain `rojo serve` too). Anything removing a folder with files under a served
+**Deleting a folder under a served project crashes Rojo 7.7** (Rojo's bug, rojo-rbx/rojo#1305;
+fixed in Rojo 7.8.0, so pin 7.8.1 to be rid of it; plain `rojo serve` too). Anything removing a folder with files under a served
 tree triggers it: Explorer, a `git checkout` or rebase, deleting a worktree the project served earlier
-in the session. Still so in Rojo 7.7.1. Rojo-Hub restarts Rojo on the same port and says so (naming
+in the session. Rojo-Hub restarts Rojo on the same port and says so (naming
 the checkout if one caused it); places with Rojo-Hub's plugin carry on without showing the
 disconnect ([Connecting Studio](#7-connecting-studio)). Switch with the picker instead of checking
 out in the served folder.
@@ -1308,11 +1313,11 @@ Source layout, commands and the rules not to simplify away are in [`CLAUDE.md`](
 the protocol between them (and with the plugin); `npm test` runs unit and end-to-end tests against a
 real Rojo; `tools/` holds the original measurement scripts.
 
-**The Studio plugin** (spec 010) is Rojo's plugin kept unedited in `plugin/upstream/` (Rojo 7.7.1,
+**The Studio plugin** (spec 010) is Rojo's plugin kept unedited in `plugin/upstream/` (Rojo 7.8.1,
 with its packages; `plugin/upstream.json` records the tag, commits and a hash of every file),
 Rojo-Hub's small changes to Rojo's files as patches in `plugin/patches/`, and Rojo-Hub's own code in
 `plugin/RojoHub/`. `npm run build` stages the three into `dist/plugin-src/` (`node tools/plugin.mjs
-stage`) and builds `dist/RojoHub.rbxm` with Rokit's Rojo 7.7.1. To change a hook, stage, edit
+stage`) and builds `dist/RojoHub.rbxm` with Rokit's Rojo 7.8.1. To change a hook, stage, edit
 `dist/plugin-src/`, then `node tools/plugin.mjs save`, which rewrites the patches (and copies
 `src/RojoHub/` back). `node tools/plugin.mjs update v7.x.y` moves to a new Rojo: it fetches the tag,
 carries each patch over with a three-way merge, and stops with the conflicting files if any.

@@ -30,7 +30,7 @@ that pins Rojo (project folder, then folders above, then `~/.rokit/rokit.toml`).
 :::
 
 ::: warning Rojo 7.7 or newer
-Rojo-Hub's Studio plugin is Rojo 7.7's and does not connect to Rojo 7.0–7.6. Older projects still
+Rojo-Hub's Studio plugin is Rojo 7.8's and does not connect to Rojo 7.0–7.6. Older projects still
 serve, with a warning.
 :::
 
