@@ -78,7 +78,7 @@ The branch lacks the project's project file. Switch back or pick another
 
 ### Rojo older than 7.7 warning {#older-rojo}
 
-It serves, but Rojo-Hub's Studio plugin won't connect. Run `rokit add rojo-rbx/rojo@7.7.0` and
+It serves, but Rojo-Hub's Studio plugin won't connect. Run `rokit add rojo-rbx/rojo@7.8.1` and
 `rokit install`.
 
 ## Ports
@@ -141,8 +141,8 @@ Rojo-Hub restarted it; places with Rojo-Hub's plugin carry on without showing a 
 ### Deleting a folder crashes Rojo 7.7 {#deleting-a-folder}
 
 A Rojo bug ([rojo#1305](https://github.com/rojo-rbx/rojo/issues/1305)): removing a folder under a
-served tree (Explorer, `git checkout`, rebase) crashes it. Rojo-Hub restarts it. Switch with the
-picker instead of checking out in the served folder.
+served tree (Explorer, `git checkout`, rebase) crashes it. Rojo 7.8.0 fixed it: pin
+`rojo-rbx/rojo@7.8.1`. On 7.7, Rojo-Hub restarts it. Switch with the picker instead of checking out in the served folder.
 
 ### "‹branch› was checked out in ‹folder› while it was being served" {#checked-out-while-served}
 

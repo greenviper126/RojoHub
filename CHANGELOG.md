@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.23.0
+
+- **The Studio plugin is now Rojo 7.8.1's** (it was 7.7.1's). Projects pinned to Rojo 7.7 keep working.
+  Reopen your places to load it.
+- **Fixed: with Rojo 7.7.1 or newer, some switches never reached Studio.** Switching between two trees
+  that both borrow `Packages` changed nothing, and edits to a served project file were ignored.
+  Projects pinned to 7.7.0 were not affected.
+- New from Rojo: if the place's `PlaceId` or `GameId` changes to one the project file does not allow
+  (publishing to another place, for example), the session ends with a message. Rojo-Hub does not
+  reconnect it by itself, which would set the old ID back.
+- **Pin `rojo-rbx/rojo@7.8.1` in your projects**: Rojo 7.8.0 fixed the crash when a folder is deleted
+  under a served project (rojo#1305). Rojo-Hub still restarts Rojo 7.7 when it happens. Messages that
+  suggest a Rojo version now name 7.8.1.
+
 ## 0.22.13
 
 - **New: a project whose folder moved can be pointed at the new one** (`relocate_project`, and

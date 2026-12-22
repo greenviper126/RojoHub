@@ -65,11 +65,13 @@ test("redirectPaths makes paths absolute and borrows the named roots", () => {
 
 test("slotProject keeps the session fields and points the root at the nested file", () => {
 	const primary = { name: "Game", servePlaceIds: [1, 2], servePort: 9999, globIgnorePaths: ["x"], tree: {} };
-	const slot = slotProject("Game", primary, "C:\\tree\\default.project.json") as Record<string, unknown>;
+	const rootPath = (version: string | null) => (slotProject("Game", primary, "C:\\tree\\default.project.json", version).tree as { $path: string }).$path;
+	const slot = slotProject("Game", primary, "C:\\tree\\default.project.json", "7.7.0") as Record<string, unknown>;
 	assert.deepEqual(slot.servePlaceIds, [1, 2]);
 	assert.equal(slot.servePort, undefined);
 	assert.equal(slot.globIgnorePaths, undefined);
-	assert.equal((slot.tree as { $path: string }).$path, verbatim("C:\\tree\\default.project.json"));
+	for (const version of ["7.7.0", "7.3.0", null]) assert.equal(rootPath(version), verbatim("C:\\tree\\default.project.json"));
+	for (const version of ["7.7.1", "7.8.1"]) assert.equal(rootPath(version), "C:\\tree\\default.project.json", "newer Rojo's change events carry plain paths (spec 018)");
 });
 
 function fixture(): { primary: string; tree: string } {
@@ -867,6 +869,16 @@ test("every Hub method the plugin's patches call exists in plugin/RojoHub/init.l
 		const added = readFileSync(resolve(root, "patches", file), "utf8").split(/\r?\n/).filter((line) => line.startsWith("+")).join("\n");
 		for (const [, name] of added.matchAll(/\bhub[:.](\w+)\(/g)) assert.ok(defined.has(name), `${file} calls hub:${name}(), which init.lua does not define`);
 	}
+});
+
+test("the plugin recognises every message Rojo ends a session with when the place's ID changes", () => {
+	// Hub:holdLoss must not resume those: reconnecting sets the old PlaceId back (spec 018).
+	const root = resolve(__dirname, "..", "..", "plugin");
+	assert.ok(readFileSync(resolve(root, "RojoHub", "init.lua"), "utf8").includes(`"^The game's %a+Id changed"`));
+	const session = readFileSync(resolve(root, "upstream", "src", "ServeSession.lua"), "utf8");
+	const messages = [...session.matchAll(/__stopInternal\(string\.format\(\s*"([^\n]*)/g)].map((m) => m[1]);
+	assert.equal(messages.length, 4);
+	for (const message of messages) assert.match(message, /^The game's [A-Za-z]+Id changed/);
 });
 
 test("plugin/upstream is Rojo's plugin unedited, and every patch in plugin/patches applies to it", () => {

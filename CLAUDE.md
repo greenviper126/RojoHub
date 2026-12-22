@@ -10,9 +10,9 @@ changing how project files are generated or served.
 ```sh
 npm run typecheck
 npm test              # build, load the bundles (smoke), unit + end-to-end against a real rojo 7.7 and a temp git repo
-npm run build         # esbuild -> dist/extension.js, dist/service.js; rojo 7.7.0 (Rokit) -> dist/RojoHub.rbxm
+npm run build         # esbuild -> dist/extension.js, dist/service.js; rojo 7.8.1 (Rokit) -> dist/RojoHub.rbxm
 npm run package       # rojo-hub-<version>.vsix
-code --install-extension rojo-hub-0.22.13.vsix --force   # repeat with --profile "Roblox" and --profile "Roblox-ScaryPlay"
+code --install-extension rojo-hub-0.23.0.vsix --force   # repeat with --profile "Roblox" and --profile "Roblox-ScaryPlay"
 node tools/live-switch-headless.mjs verbatim|plain   # the original measurement
 ```
 
@@ -23,7 +23,7 @@ port, is always excluded. Bump
 `SERVICE_VERSION` in `src/common/api.ts` with the package version, so an updated extension replaces
 the running service, and `plugin/RojoHub/Version.lua` with it (a unit test checks).
 
-The Studio plugin (spec 007, 010) is Rojo 7.7.1's plugin (MPL-2.0), kept unedited in
+The Studio plugin (spec 007, 010) is Rojo 7.8.1's plugin (MPL-2.0), kept unedited in
 `plugin/upstream/`, plus Rojo-Hub's patches to it (`plugin/patches/`) and its own code
 (`plugin/RojoHub/`), staged together by `tools/plugin.mjs` at build time. Never edit
 `plugin/upstream/` (a unit test fails): change a hook by `node tools/plugin.mjs stage`, editing
@@ -66,12 +66,13 @@ type that older versions skip needs no bump (bumping makes every open place reop
 
 ## Rules that come from measurements (do not "simplify" them away)
 
-- `rojo serve` gets the slot file's verbatim path (`\\?\C:\...`), and the slot file's root `$path` is
-  verbatim too. With a plain path, Rojo on Windows ignores every rewrite of the project file.
+- `rojo serve` gets the slot file's verbatim path (`\\?\C:\...`). The slot file's root `$path` is verbatim
+  up to Rojo 7.7.0 and plain from 7.7.1 on (spec 018, M3). With the wrong form, Rojo on Windows ignores
+  changes to that project file. Test a new Rojo with real switches, not only the headless tool.
 - Only the root `$path` changes on a switch. The project name and place IDs are read once per session.
 - Never delete, or check out into, a folder a running rojo has read. Rojo 7.7 panics when a watched
-  folder loses a subfolder (rojo-rbx/rojo#1305) and never unwatches. Views are per commit and are
-  collected only while the slot's rojo is stopped.
+  folder loses a subfolder (rojo-rbx/rojo#1305; fixed in 7.8.0, but projects may pin 7.7) and never
+  unwatches. Views are per commit and are collected only while the slot's rojo is stopped.
 - Restarting rojo means a new session, so Studio disconnects. Switching must never restart it.
   Changing a project's project file (spec 005) is not a switch; the panel only allows it while stopped.
 - Start the pinned rojo binary from Rokit's tool storage (`src/service/tools.ts`), never Rokit's

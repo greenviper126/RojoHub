@@ -94,7 +94,8 @@ export default defineConfig({
 		for (const name of fromMedia) copyFileSync(join(media, name), join(site.outDir, name));
 	},
 	locales: {
-		root: { label: "0.22.13 (latest)", lang: "en-US" },
+		root: { label: "0.23.0 (latest)", lang: "en-US" },
+		"v0.22": { label: "0.22.13", lang: "en-US", link: "/v0.22/", themeConfig: { nav: nav("/v0.22"), sidebar: sidebar("/v0.22") } },
 		"v0.21": { label: "0.21.0", lang: "en-US", link: "/v0.21/", themeConfig: { nav: nav("/v0.21"), sidebar: sidebar("/v0.21") } },
 	},
 	themeConfig: {

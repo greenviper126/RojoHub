@@ -7,7 +7,7 @@ import { useData, withBase } from "vitepress";
 import "./custom.css";
 
 /** The folders of frozen releases under site/, and the version each one describes. */
-const frozen: Record<string, string> = { "v0.21/": "0.21.0" };
+const frozen: Record<string, string> = { "v0.22/": "0.22.13", "v0.21/": "0.21.0" };
 
 export default {
 	extends: DefaultTheme,

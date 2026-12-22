@@ -96,7 +96,7 @@ export function matchPlace(place: Place, candidates: PlaceCandidate[], assigned:
 		if (!speaksProtocol5(project.rojoVersion)) {
 			return {
 				status: "unsupported",
-				message: `${project.projectName} is served by Rojo ${project.rojoVersion}. Rojo-Hub's plugin needs Rojo 7.7 or newer: pin rojo-rbx/rojo@7.7.0 in its rokit.toml.`,
+				message: `${project.projectName} is served by Rojo ${project.rojoVersion}. Rojo-Hub's plugin needs Rojo 7.7 or newer: pin rojo-rbx/rojo@7.8.1 in its rokit.toml.`,
 				target: null,
 				projectId: project.slotId,
 			reason,
